@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LedgerCraft — Executive Invoicing & QR Suite</title>
+  <link rel="stylesheet" href="/static/style.css?v=15">
+  <link rel="stylesheet" href="/static/extras.css?v=2">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="/static/logo.jpg" alt="LedgerCraft Logo" class="brand-logo">
+        <span class="brand-name">LedgerCraft</span>
+        <span class="pro-pill">STUDIO</span>
+        <span id="totalBilledBadge" class="pro-pill" style="background:rgba(16,185,129,0.16); color:#34d399; border-color:rgba(52,211,153,0.35);">Billed: $0</span>
+
+      </div>
+      <div class="topbar-actions">
+        <button onclick="loadSampleData()" class="btn-ghost">Populate Sample</button>
+        <button onclick="clearForNewClient()" class="btn-ghost">New Client</button>
+
+        <button onclick="splitDeposit()" class="btn-ghost">50% Deposit Split</button>
+        <button onclick="copyClientMessage()" class="btn-ghost">📋 Copy Client Message</button>
+        <button onclick="window.print()" class="btn-ghost">🖨 Print</button>
+        <button onclick="toggleDarkMode()" id="darkBtn" class="btn-ghost" title="Toggle Dark Mode">🌙</button>
+        <button onclick="downloadPDF()" id="downloadBtn" class="btn-cta">Export PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section>
+      <div class="panel two-col">
+        <div>
+          <h2 class="panel-title">Biller & Studio Profile</h2>
+          <div class="brand-picker">
+            <span class="field-label">Brand Emblem</span>
+            <div class="preset-row">
+              <button type="button" onclick="applyPresetLogo('ledger')" class="preset-btn">LedgerCraft</button>
+              <button type="button" onclick="applyPresetLogo('apex')" class="preset-btn">Apex</button>
+              <button type="button" onclick="applyPresetLogo('nova')" class="preset-btn">Nova</button>
+              <label for="logoInput" class="upload-chip">Upload Image</label>
+              <input type="file" id="logoInput" accept="image/*" style="display:none;">
+            </div>
+          </div>
+          <input id="sender_name" oninput="sync()" placeholder="Business or Studio Name" />
+          <input id="sender_email" oninput="sync()" placeholder="accounts@yourstudio.com" />
+          <input id="sender_address" oninput="sync()" placeholder="City, Country / Registration ID" />
+        </div>
+        <div>
+          <h2 class="panel-title">Client & Recipient</h2>
+          <div style="display:flex; gap:6px; margin-bottom:2px;">
+  <select id="savedClientsSelect" onchange="pickSavedClient(this.value)" style="margin-bottom:8px;">
+    <option value="">-- Pick Saved Client --</option>
+  </select>
+  <button type="button" onclick="saveCurrentClient()" class="btn-inc" title="Save this client">+ Save</button>
+</div>
+
+          <input id="client_name" oninput="sync()" placeholder="Recipient Full Name" />
+          <input id="client_company" oninput="sync()" placeholder="Company / Organization" />
+          <input id="client_email" oninput="sync()" placeholder="billing@client.com" />
+          <div class="stamp-toggle" onclick="toggleStampBox()">
+            <input type="checkbox" id="paidStampToggle" onchange="sync()">
+            <span>Display <strong>PAID & VERIFIED</strong> Status Seal</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel four-col">
+        <div>
+          <label class="field-label">Invoice Number</label>
+          <div class="inv-num-wrap">
+            <input id="invoice_number" oninput="sync()" value="INV-101" />
+            <button type="button" onclick="incrementInvoice()" class="btn-inc" title="Next Invoice #">+1</button>
+          </div>
+        </div>
+        <div><label class="field-label">Currency</label><select id="currency" onchange="sync()"><option value="USD">USD ($)</option><option value="PKR">PKR (Rs)</option><option value="EUR">EUR (€)</option><option value="GBP">GBP (£)</option><option value="AED">AED</option></select></div>
+        <div><label class="field-label">Issue Date</label><input id="issue_date" type="date" onchange="sync()" /></div>
+        <div><label class="field-label">Payment Due</label><input id="due_date" type="date" onchange="sync()" /></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><h2 class="panel-title" style="border:none; margin:0; padding:0;">Line Items & Deliverables</h2><button onclick="addRow()" class="btn-add">+ Add Item</button></div>
+        <div id="itemsContainer"></div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Adjustments & Settlement</h2>
+        <div class="three-col">
+          <div><label class="field-label">Discount (%)</label><input id="discount" type="number" min="0" value="0" oninput="sync()" /></div>
+          <div><label class="field-label">Tax / VAT (%)</label><input id="tax" type="number" min="0" value="0" oninput="sync()" /></div>
+          <div><label class="field-label">Platform Fee Buffer</label><select id="fee_mode" onchange="sync()"><option value="direct">Direct Settlement (0%)</option><option value="upwork">Upwork Buffer (+10%)</option><option value="fiverr">Fiverr Buffer (+20%)</option></select></div>
+        </div>
+        <div class="two-col" style="margin-top: 6px;">
+          <div><label class="field-label">Remittance / IBAN / Account Details</label><input id="payment_info" oninput="sync()" placeholder="IBAN / Wise / Swift Details" /></div>
+          <div><label class="field-label">Payment Link (Generates PDF QR)</label><input id="payment_link" oninput="sync()" placeholder="https://wise.com..." /></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Signature, Terms & Saved History</h2>
+        <div class="two-col">
+          <div>
+            <label class="field-label">Authorized Signature (Typed)</label>
+            <input id="signature_text" oninput="sync()" placeholder="e.g. Atika Saeed" />
+          </div>
+          <div>
+            <label class="field-label">Recent Saved Invoices</label>
+            <select id="historySelect" onchange="loadFromHistory(this.value)">
+              <option value="">-- Load Past Invoice --</option>
+            </select>
+          </div>
+        </div>
+        <label class="field-label">Notes & Payment Terms</label>
+        <input id="notes_text" oninput="sync()" placeholder="Thank you for your business. Payment due within 14 days." />
+      </div>
+    </section>
+    <section>
+      <div class="theme-bar">
+        <div class="theme-left">
+          <span>Layout:</span>
+          <select id="template" onchange="sync()">
+            <option value="minimal">Clean Minimal</option>
+            <option value="executive">Executive Header</option>
+            <option value="sidebar">Modern Left Accent</option>
+            <option value="editorial">Classic Editorial</option>
+          </select>
+        </div>
+        <div class="theme-swatches">
+          <button onclick="setAccent('#2563EB')" class="dot dot-blue"></button>
+          <button onclick="setAccent('#059669')" class="dot dot-green"></button>
+          <button onclick="setAccent('#7C3AED')" class="dot dot-purple"></button>
+          <button onclick="setAccent('#0F172A')" class="dot dot-dark"></button>
+        </div>
+      </div>
+
+      <div id="previewSheet" class="a4-sheet">
+        <div>
+          <div id="previewHeader" class="a4-header">
+            <div><div id="logoDisplayBox" class="logo-display" style="display:none;"></div><h1 id="p_title" class="a4-title">INVOICE</h1><p id="p_meta" class="a4-meta">#INV-101</p></div>
+            <div class="a4-sender"><p id="p_sender_name" class="a4-sender-name">Your Studio</p><p id="p_sender_email">accounts@yourstudio.com</p><p id="p_sender_address"></p></div>
+          </div>
+          <div class="a4-body">
+            <div class="a4-client-row">
+              <div><p class="a4-kicker">BILLED TO</p><p id="p_client_name" class="a4-client-name">Client Name</p><p id="p_client_company"></p><p id="p_client_email"></p></div>
+              <div id="paidStamp" class="official-seal" style="display:none;">PAID • VERIFIED</div>
+            </div>
+            <table class="a4-table"><thead><tr><th>Description</th><th class="right">Qty</th><th class="right">Rate</th><th class="right">Amount</th></tr></thead><tbody id="p_items"></tbody></table>
+            <div class="a4-totals">
+              <p>Subtotal: <span id="p_subtotal">USD 0.00</span></p>
+              <p id="p_disc_row" style="display:none; color:#059669;">Discount: <span id="p_disc">-USD 0.00</span></p>
+              <p id="p_tax_row" style="display:none;">Tax / VAT: <span id="p_tax">+USD 0.00</span></p>
+              <p id="p_fee_row" class="a4-fee" style="display:none;">Platform Buffer: <span id="p_fee">USD 0.00</span></p>
+              <p class="a4-grand" id="p_total_label">Amount Due: <span id="p_total">USD 0.00</span></p>
+            </div>
+            <div class="a4-notes-row">
+              <div class="a4-notes" id="p_notes">Thank you for your business.</div>
+              <div class="a4-sig-box" id="p_sig_wrap" style="display:none;">
+                <div class="sig-cursive" id="p_sig"></div>
+                <div class="sig-label">Authorized Signatory</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="a4-footer">
+          <div><p class="a4-footer-head">Payment & Remittance</p><p id="p_payment_info">Enter bank or wallet details on the left</p><p id="p_payment_link" class="a4-footer-url"></p></div>
+          <div class="a4-qr-chip" id="qrChip">
+            <img id="liveQrImg" class="live-qr-img" style="display:none;" alt="Payment QR">
+            <div><strong id="qrTitle">Scan to Pay</strong><span id="qrSub">Add link for live QR</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js?v=4"></script>
+</body>
+</html>

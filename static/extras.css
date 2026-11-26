@@ -1,0 +1,16 @@
+body.dark-mode { background: #0b1120; color: #e2e8f0; }
+body.dark-mode .panel, body.dark-mode .theme-bar { background: #111827; border-color: #1f2937; color: #e2e8f0; }
+body.dark-mode .panel-title { color: #94a3b8; border-bottom-color: #1f2937; }
+body.dark-mode .field-label, body.dark-mode .theme-left { color: #94a3b8; }
+body.dark-mode input, body.dark-mode select { background: #1e293b; border-color: #334155; color: #f8fafc; }
+body.dark-mode .brand-picker { background: #1e293b; border-color: #334155; }
+body.dark-mode .preset-btn, body.dark-mode .upload-chip { background: #0f172a; border-color: #334155; color: #e2e8f0; }
+
+.inv-num-wrap { display: flex; gap: 6px; }
+.btn-inc { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; border-radius: 8px; padding: 0 10px; font-weight: 800; cursor: pointer; margin-bottom: 10px; }
+.btn-inc:hover { background: #dbeafe; }
+.toast-msg { position: fixed; bottom: 24px; right: 24px; background: #0f172a; color: #fff; padding: 11px 18px; border-radius: 10px; font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.25); z-index: 999; border: 1px solid #334155; }
+body.dark-mode .a4-sheet { color: #0f172a !important; }
+body.dark-mode .stamp-toggle { background: rgba(16, 185, 129, 0.14); border-color: rgba(52, 211, 153, 0.35); color: #34d399; }
+body.dark-mode .btn-inc { background: #1e293b; color: #38bdf8; border-color: #334155; }
+body.dark-mode .btn-inc:hover { background: #334155; }
